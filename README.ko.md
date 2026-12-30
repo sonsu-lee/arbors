@@ -141,7 +141,7 @@ arbors add -c <branch> [<start-point>]  새 브랜치 + worktree 생성
 arbors add -C <branch> [<start-point>]  강제 생성 (브랜치 존재 시 리셋)
 arbors switch <branch>                  기존 worktree로 이동
 arbors remove <branch...> [-f]          worktree 삭제 (여러 개 동시 가능)
-arbors remove --all [-f]                메인을 뺀 모든 worktree 삭제 (확인 후 진행)
+arbors remove --all [-n] [-f]           메인을 뺀 모든 worktree 삭제 (확인 후 진행)
 arbors list [--porcelain]               관리 중인 worktree 목록
 arbors run <branch> -- <command...>     특정 worktree에서 명령 실행
 arbors status [--porcelain]             현재 worktree 정보

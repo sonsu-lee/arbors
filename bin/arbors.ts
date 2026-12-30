@@ -179,12 +179,13 @@ Examples:
   arbors switch feature/login`,
 
   remove: `usage: arbors remove [-f] <branch> [<branch>...]
-   or: arbors remove [-f] --all
+   or: arbors remove [-n] [-f] --all
 
 Remove one or more worktrees. Checks for uncommitted changes.
 
 Options:
   --all           Remove every worktree except the main one, after confirmation
+  -n, --dry-run   Preview --all without making changes
   -f, --force     Skip uncommitted changes check
   --no-hooks      Skip preRemove/postRemove hooks
 
@@ -193,7 +194,8 @@ Aliases: -r
 Examples:
   arbors remove feature/login
   arbors remove -f branch-a branch-b
-  arbors remove --all`,
+  arbors remove --all
+  arbors remove --all -n`,
 
   list: `usage: arbors list [--porcelain]
 
@@ -279,7 +281,7 @@ const printHelp = (msg: typeof import("../src/i18n/en.js").en, command?: string)
   console.log("  add -C <branch> [<start-point>] Force create (reset if branch exists)");
   console.log("  switch <branch>                 Switch to existing worktree");
   console.log("  remove (-r) <branch...> [-f]    Remove worktree(s)");
-  console.log("  remove --all [-f]               Remove all worktrees except the main one");
+  console.log("  remove --all [-n] [-f]          Remove all worktrees except the main one");
   console.log("  list [--porcelain]              List worktrees");
   console.log("  run <branch> -- <command...>    Run command in worktree context");
   console.log("  status [--porcelain]            Show current worktree info");
@@ -538,7 +540,7 @@ const main = async () => {
         error(flags.all ? "--all cannot be combined with branch names" : "missing branch name");
         console.error();
         console.error("usage: arbors remove [-f] <branch> [<branch>...]");
-        console.error("   or: arbors remove [-f] --all");
+        console.error("   or: arbors remove [-n] [-f] --all");
         process.exitCode = 2;
         return;
       }
@@ -557,7 +559,13 @@ const main = async () => {
           break;
         }
 
-        const list = linked.map((wt) => `  ${wt.branch ?? "(detached)"} (${wt.path})`).join("\n");
+        const list = linked
+          .map((wt) => msg.wouldRemove(wt.branch ?? "(detached)", wt.path))
+          .join("\n");
+        if (flags.dryRun) {
+          console.log(list);
+          break;
+        }
         if (!(await confirm(`${list}\n\n${msg.confirmRemoveAll}`))) {
           console.log(msg.removeCancelled);
           process.exitCode = 1;

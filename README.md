@@ -83,12 +83,13 @@ arbors remove feature/login fix/header    # batch removal
 arbors remove feature/login -f            # force remove
 ```
 
-### `arbors remove --all [-f]`
+### `arbors remove --all [-n] [-f]`
 
 Remove every worktree of the current project except the main one, along with their local branches. Lists them and asks for confirmation first, so it needs a terminal. The worktree you are in is kept, and so are worktrees with uncommitted changes unless `-f` is passed.
 
 ```sh
 arbors remove --all
+arbors remove --all -n     # dry run
 ```
 
 ### `arbors list [--porcelain]`
