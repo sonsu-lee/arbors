@@ -100,7 +100,14 @@ describe("bundle output", () => {
     const arbors = (...args: string[]) =>
       spawnSync("node", [ENTRY, ...args], {
         cwd: repo,
-        env: { ...process.env, HOME: home, PATH: `${bin}:${process.env.PATH}` },
+        env: {
+          ...process.env,
+          HOME: home,
+          PATH: `${bin}:${process.env.PATH}`,
+          // Set as in a git hook: the checks must still look at the worktree being removed.
+          GIT_DIR: join(repo, ".git"),
+          GIT_WORK_TREE: repo,
+        },
       }).status;
     const branches = () =>
       git(repo, "branch", "--format=%(refname:short)", "--list", "wt-*").trim().split("\n");

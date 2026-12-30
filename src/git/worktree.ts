@@ -170,11 +170,14 @@ export const checkoutRemoteWorktree = async (
   return { path: worktreePath, created: true };
 };
 
-// Explicit flags, because git config can hide changes that removal would delete.
+// Explicit flags, because an inherited GIT_DIR can point at another worktree and git config can
+// hide changes that removal would delete.
 export const getWorktreeStatus = (adapter: RuntimeAdapter, worktreePath: string) =>
   adapter.exec("git", [
     "-C",
     worktreePath,
+    "--git-dir=.git",
+    "--work-tree=.",
     "status",
     "--porcelain",
     "--untracked-files=normal",
