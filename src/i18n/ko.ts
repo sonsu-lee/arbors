@@ -28,6 +28,8 @@ export const ko: Messages = {
   cannotRemoveCurrent: "현재 위치한 워크트리는 삭제할 수 없습니다.",
   forceRemoving: "커밋되지 않은 변경사항을 무시하고 워크트리를 강제 삭제합니다...",
   removeSummary: (removed, failed) => `결과: ${removed}개 삭제, ${failed}개 실패`,
+  confirmRemoveAll: "위 워크트리와 로컬 브랜치를 모두 삭제할까요?",
+  removeCancelled: "취소했습니다. 삭제한 워크트리가 없습니다.",
   invalidName: "올바르지 않은 워크트리 이름입니다.",
   switching: "워크트리 이동 중...",
   switched: "워크트리로 이동 완료",

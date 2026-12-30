@@ -129,6 +129,7 @@ arbors add -c <branch> [<start-point>]      新しいブランチ + worktree作�
 arbors add -C <branch> [<start-point>]      強制作成（既存時リセット）
 arbors switch <branch>                      既存worktreeに移動
 arbors remove <branch...> [-f]              worktree削除（複数指定可、-r短縮形あり）
+arbors remove --all [-n] [-f]               メイン以外の全worktreeを削除（確認あり）
 arbors list [--porcelain]                   管理中のworktree一覧
 arbors run <branch> -- <command...>         指定worktreeでコマンド実行
 arbors status [--porcelain]                 現在のworktree情報
@@ -163,6 +164,7 @@ arbors completion bash|zsh                  シェル補完スクリプト出力
 | `-n`, `--dry-run` | 実際には実行せず、何が行われるかを表示      |
 | `-q`, `--quiet`   | 出力を抑制                                  |
 | `--porcelain`     | スクリプト向けの機械可読出力                |
+| `--all`           | `remove`で全ワークツリーを対象にする        |
 | `--merged`        | `prune`でマージ済みワークツリーを対象にする |
 | `--global`        | `config`でグローバル設定を操作              |
 | `--unset`         | `config`で設定値を削除                      |
