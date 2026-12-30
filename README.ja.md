@@ -128,7 +128,7 @@ arbors add <branch>                         既存ブランチをチェックア
 arbors add -c <branch> [<start-point>]      新しいブランチ + worktree作成
 arbors add -C <branch> [<start-point>]      強制作成（既存時リセット）
 arbors switch <branch>                      既存worktreeに移動
-arbors remove <branch...> [-f]              worktree削除（複数指定可、-r短縮形あり）
+arbors remove <branch...> [-n] [-f]         worktree削除（複数指定可、-r短縮形あり）
 arbors remove --all [-n] [-f]               メイン以外の全worktreeを削除（確認あり）
 arbors list [--porcelain]                   管理中のworktree一覧
 arbors run <branch> -- <command...>         指定worktreeでコマンド実行

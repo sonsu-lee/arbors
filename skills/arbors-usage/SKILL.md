@@ -15,13 +15,13 @@ arbors add <branch>                     # Checkout existing branch (local -> rem
 arbors add -c <branch> [<start-point>]  # Create new branch + worktree
 arbors add -C <branch> [<start-point>]  # Force create (reset if exists)
 arbors switch <branch>                  # Switch to existing worktree
-arbors remove <branch...> [-f]          # Remove worktree(s), -r shorthand
+arbors remove <branch...> [-n] [-f]     # Remove worktree(s), -r shorthand
 arbors remove --all [-n] [-f]           # Remove all but the main worktree (asks first, TTY only)
 arbors list [--porcelain]               # List managed worktrees
 arbors run <branch> -- <command...>     # Run command in worktree context
 arbors status [--porcelain]             # Current worktree info
 arbors prune [-n]                       # Clean stale registry entries
-arbors prune --merged [-n]              # Remove merged PR worktrees (requires gh)
+arbors prune --merged [-n] [-f]         # Remove merged PR worktrees (requires gh)
 arbors config [<key> [<value>]]         # Get/set/list config
 arbors config --global <key> <value>    # Set global config
 arbors config --unset <key>             # Remove config key

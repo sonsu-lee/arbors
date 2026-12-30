@@ -178,14 +178,14 @@ Switch to an existing worktree by branch name.
 Examples:
   arbors switch feature/login`,
 
-  remove: `usage: arbors remove [-f] <branch> [<branch>...]
+  remove: `usage: arbors remove [-n] [-f] <branch> [<branch>...]
    or: arbors remove [-n] [-f] --all
 
 Remove one or more worktrees. Checks for uncommitted changes.
 
 Options:
   --all           Remove every worktree except the main one, after confirmation
-  -n, --dry-run   Preview --all without making changes
+  -n, --dry-run   Preview without making changes
   -f, --force     Skip uncommitted changes check
   --no-hooks      Skip preRemove/postRemove hooks
 
@@ -539,7 +539,7 @@ const main = async () => {
       if (names.length > 0 === Boolean(flags.all)) {
         error(flags.all ? "--all cannot be combined with branch names" : "missing branch name");
         console.error();
-        console.error("usage: arbors remove [-f] <branch> [<branch>...]");
+        console.error("usage: arbors remove [-n] [-f] <branch> [<branch>...]");
         console.error("   or: arbors remove [-n] [-f] --all");
         process.exitCode = 2;
         return;
@@ -593,13 +593,11 @@ const main = async () => {
         return undefined;
       };
 
-      // Without -f, let git recheck each --all target: a preRemove hook may have written files.
-      const forceGit = Boolean(flags.force) || !flags.all;
       let removed = 0;
       let failed = 0;
 
       for (const branch of branches) {
-        console.log(chalk.gray(`Removing ${branch}...`));
+        if (!flags.dryRun) console.log(chalk.gray(`Removing ${branch}...`));
 
         const target = findWorktree(branch);
         if (!target) {
@@ -625,19 +623,21 @@ const main = async () => {
           continue;
         }
 
-        if (flags.force) {
-          console.log(chalk.yellow(`⚠ ${msg.forceRemoving}`));
-        } else {
-          const hasChanges = await hasUncommittedChanges(adapter, target.path);
-          if (hasChanges) {
-            error(`${msg.uncommittedChanges}: ${branch}`);
-            hint("Use -f to force removal:");
-            hint(`    arbors remove -f ${branch}`);
-            failed++;
-            console.log();
-            continue;
-          }
+        if (!flags.force && (await hasUncommittedChanges(adapter, target.path))) {
+          error(`${msg.uncommittedChanges}: ${branch}`);
+          hint("Use -f to force removal:");
+          hint(`    arbors remove -f ${branch}`);
+          failed++;
+          console.log();
+          continue;
         }
+
+        if (flags.dryRun) {
+          console.log(msg.wouldRemove(target.branch ?? "(detached)", target.path));
+          continue;
+        }
+
+        if (flags.force) console.log(chalk.yellow(`⚠ ${msg.forceRemoving}`));
 
         // preRemove hook — blocks removal on failure unless --force
         if (!flags.noHooks) {
@@ -663,7 +663,8 @@ const main = async () => {
 
         try {
           await withSpinner(msg.removing, async () => {
-            await removeWorktree(adapter, target.path, target.branch, forceGit);
+            // Checks for changes again: a preRemove hook may have written files.
+            await removeWorktree(adapter, target.path, target.branch, Boolean(flags.force));
             await unregisterWorktree(adapter, target.path);
           });
           console.log(chalk.green(`✓ ${msg.removed}: ${branch}`));
@@ -688,7 +689,7 @@ const main = async () => {
         console.log();
       }
 
-      if (branches.length > 1) {
+      if (branches.length > 1 && !flags.dryRun) {
         console.log(msg.removeSummary(removed, failed));
       }
 
@@ -837,11 +838,15 @@ const main = async () => {
         }
 
         for (const { branch, path } of mergedBranches) {
-          if (flags.dryRun) {
+          if (!flags.force && (await hasUncommittedChanges(adapter, path))) {
+            error(`${msg.uncommittedChanges}: ${branch}`);
+            hint("Use -f to force removal:");
+            hint(`    arbors remove -f ${branch}`);
+          } else if (flags.dryRun) {
             console.log(msg.wouldRemove(branch, path));
           } else {
             try {
-              await removeWorktree(adapter, path, branch);
+              await removeWorktree(adapter, path, branch, Boolean(flags.force));
               await unregisterWorktree(adapter, path);
               if (!flags.quiet) console.log(chalk.green(`✓ ${msg.removed}: ${branch}`));
             } catch (err) {

@@ -176,10 +176,27 @@ export const removeWorktree = async (
   branch: string | undefined,
   force = true,
 ): Promise<void> => {
+  let forceGit = force;
+  if (!force) {
+    // Without --force, git refuses even clean worktrees that have submodules, so check here.
+    // If status fails, leave the decision to git.
+    const status = await adapter.exec("git", [
+      "-C",
+      worktreePath,
+      "status",
+      "--porcelain",
+      "--ignore-submodules=none",
+    ]);
+    if (status.stdout) {
+      throw new Error("Worktree has uncommitted changes. Use --force to remove it.");
+    }
+    forceGit = status.exitCode === 0;
+  }
+
   const removeResult = await adapter.exec("git", [
     "worktree",
     "remove",
-    ...(force ? ["--force"] : []),
+    ...(forceGit ? ["--force"] : []),
     worktreePath,
   ]);
 
