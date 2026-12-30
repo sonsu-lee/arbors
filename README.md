@@ -73,13 +73,14 @@ Switch to an existing worktree (changes directory via shell integration).
 arbors switch feature/login
 ```
 
-### `arbors remove <branch...> [-f]`
+### `arbors remove <branch...> [-n] [-f]`
 
-Remove one or more worktrees. Alias: `arbors -r`. Refuses to delete if there are uncommitted changes unless `-f` is passed.
+Remove one or more worktrees. Alias: `arbors -r`. Refuses to delete if there are uncommitted changes, including files a `preRemove` hook just wrote, unless `-f` is passed.
 
 ```sh
 arbors remove feature/login
 arbors remove feature/login fix/header    # batch removal
+arbors remove feature/login -n            # dry run
 arbors remove feature/login -f            # force remove
 ```
 
@@ -130,7 +131,7 @@ arbors prune -n          # dry run
 
 ### `arbors prune --merged [-n] [-f]`
 
-Remove worktrees whose branches have been merged via PR. Requires the `gh` CLI.
+Remove worktrees whose branches have been merged via PR. Requires the `gh` CLI. Worktrees with uncommitted changes are kept unless `-f` is passed.
 
 ```sh
 arbors prune --merged

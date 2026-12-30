@@ -170,16 +170,41 @@ export const checkoutRemoteWorktree = async (
   return { path: worktreePath, created: true };
 };
 
+// Explicit flags, because an inherited GIT_DIR can point at another worktree and git config can
+// hide changes that removal would delete.
+export const getWorktreeStatus = (adapter: RuntimeAdapter, worktreePath: string) =>
+  adapter.exec("git", [
+    "-C",
+    worktreePath,
+    "--git-dir=.git",
+    "--work-tree=.",
+    "status",
+    "--porcelain",
+    "--untracked-files=normal",
+    "--ignore-submodules=none",
+  ]);
+
 export const removeWorktree = async (
   adapter: RuntimeAdapter,
   worktreePath: string,
   branch: string | undefined,
   force = true,
 ): Promise<void> => {
+  let forceGit = force;
+  if (!force) {
+    // Without --force, git refuses even clean worktrees that have submodules, so check here.
+    // If status fails, leave the decision to git.
+    const status = await getWorktreeStatus(adapter, worktreePath);
+    if (status.stdout) {
+      throw new Error("Worktree has uncommitted changes. Use --force to remove it.");
+    }
+    forceGit = status.exitCode === 0;
+  }
+
   const removeResult = await adapter.exec("git", [
     "worktree",
     "remove",
-    ...(force ? ["--force"] : []),
+    ...(forceGit ? ["--force"] : []),
     worktreePath,
   ]);
 
