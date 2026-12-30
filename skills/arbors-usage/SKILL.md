@@ -16,6 +16,7 @@ arbors add -c <branch> [<start-point>]  # Create new branch + worktree
 arbors add -C <branch> [<start-point>]  # Force create (reset if exists)
 arbors switch <branch>                  # Switch to existing worktree
 arbors remove <branch...> [-f]          # Remove worktree(s), -r shorthand
+arbors remove --all [-f]                # Remove all but the main worktree (asks first, TTY only)
 arbors list [--porcelain]               # List managed worktrees
 arbors run <branch> -- <command...>     # Run command in worktree context
 arbors status [--porcelain]             # Current worktree info

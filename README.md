@@ -83,6 +83,14 @@ arbors remove feature/login fix/header    # batch removal
 arbors remove feature/login -f            # force remove
 ```
 
+### `arbors remove --all [-f]`
+
+Remove every worktree of the current project except the main one, along with their local branches. Lists them and asks for confirmation first, so it needs a terminal. The worktree you are in is kept, and so are worktrees with uncommitted changes unless `-f` is passed.
+
+```sh
+arbors remove --all
+```
+
 ### `arbors list [--porcelain]`
 
 List all managed worktrees. Use `--porcelain` for machine-readable output.
@@ -300,6 +308,7 @@ The wrapper captures arbors's `__ARBORS_CD__` output and runs `cd` in the parent
 | `--dry-run`      | `-n`  | Preview without executing         |
 | `--quiet`        | `-q`  | Suppress output                   |
 | `--porcelain`    |       | Machine-readable output           |
+| `--all`          |       | Target all worktrees (remove)     |
 | `--merged`       |       | Target merged PR branches (prune) |
 | `--global`       |       | Apply to global config            |
 | `--unset`        |       | Remove a config value             |

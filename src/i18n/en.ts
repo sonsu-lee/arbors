@@ -22,6 +22,8 @@ export interface Messages {
   cannotRemoveCurrent: string;
   forceRemoving: string;
   removeSummary: (removed: number, failed: number) => string;
+  confirmRemoveAll: string;
+  removeCancelled: string;
   invalidName: string;
   switching: string;
   switched: string;
@@ -68,6 +70,8 @@ export const en: Messages = {
   cannotRemoveCurrent: "Cannot remove the worktree you are currently in.",
   forceRemoving: "Force removing worktree with uncommitted changes...",
   removeSummary: (removed, failed) => `Summary: ${removed} removed, ${failed} failed`,
+  confirmRemoveAll: "Remove all worktrees above and their local branches?",
+  removeCancelled: "Cancelled. Nothing was removed.",
   invalidName: "Invalid worktree name.",
   switching: "Switching...",
   switched: "Switched to worktree",

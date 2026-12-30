@@ -34,6 +34,7 @@ import {
 } from "../src/project/registry";
 import { runSetup } from "../src/project/setup";
 import { createAdapter } from "../src/runtime/index";
+import { confirm } from "../src/tui/confirm";
 import { withSpinner } from "../src/tui/withSpinner";
 
 const matchFlag = (arg: string, flags: Record<string, string>): boolean => {
@@ -81,6 +82,10 @@ const matchFlag = (arg: string, flags: Record<string, string>): boolean => {
   }
   if (arg === "--quiet" || arg === "-q") {
     flags.quiet = "true";
+    return true;
+  }
+  if (arg === "--all") {
+    flags.all = "true";
     return true;
   }
   if (arg === "--merged") {
@@ -174,10 +179,12 @@ Examples:
   arbors switch feature/login`,
 
   remove: `usage: arbors remove [-f] <branch> [<branch>...]
+   or: arbors remove [-f] --all
 
 Remove one or more worktrees. Checks for uncommitted changes.
 
 Options:
+  --all           Remove every worktree except the main one, after confirmation
   -f, --force     Skip uncommitted changes check
   --no-hooks      Skip preRemove/postRemove hooks
 
@@ -185,7 +192,8 @@ Aliases: -r
 
 Examples:
   arbors remove feature/login
-  arbors remove -f branch-a branch-b`,
+  arbors remove -f branch-a branch-b
+  arbors remove --all`,
 
   list: `usage: arbors list [--porcelain]
 
@@ -271,6 +279,7 @@ const printHelp = (msg: typeof import("../src/i18n/en.js").en, command?: string)
   console.log("  add -C <branch> [<start-point>] Force create (reset if branch exists)");
   console.log("  switch <branch>                 Switch to existing worktree");
   console.log("  remove (-r) <branch...> [-f]    Remove worktree(s)");
+  console.log("  remove --all [-f]               Remove all worktrees except the main one");
   console.log("  list [--porcelain]              List worktrees");
   console.log("  run <branch> -- <command...>    Run command in worktree context");
   console.log("  status [--porcelain]            Show current worktree info");
@@ -290,6 +299,7 @@ const printHelp = (msg: typeof import("../src/i18n/en.js").en, command?: string)
   console.log("  --no-install                  Skip dependency installation");
   console.log("  --no-hooks                    Skip lifecycle hooks");
   console.log("  --porcelain                   Machine-readable stable output");
+  console.log("  --all                         Target all worktrees (remove)");
   console.log("  --merged                      Target merged PR worktrees (prune)");
   console.log("  --global                      Use global config scope");
   console.log("  --unset                       Remove a config key");
@@ -524,11 +534,11 @@ const main = async () => {
 
     case "-r":
     case "remove": {
-      const branches = [...new Set(names)];
-      if (branches.length === 0) {
-        error("missing branch name");
+      if (names.length > 0 === Boolean(flags.all)) {
+        error(flags.all ? "--all cannot be combined with branch names" : "missing branch name");
         console.error();
         console.error("usage: arbors remove [-f] <branch> [<branch>...]");
+        console.error("   or: arbors remove [-f] --all");
         process.exitCode = 2;
         return;
       }
@@ -537,8 +547,26 @@ const main = async () => {
       console.log(chalk.cyan.bold("arbors remove"));
       console.log();
 
-      const worktrees = await listWorktrees(adapter);
       const repoRoot = await getMainRepoRoot(adapter);
+      const worktrees = await listWorktrees(adapter);
+      const linked = worktrees.filter((wt) => !wt.isMain);
+
+      if (flags.all) {
+        if (linked.length === 0) {
+          console.log(chalk.gray(msg.noWorktrees));
+          break;
+        }
+
+        const list = linked.map((wt) => `  ${wt.branch ?? "(detached)"} (${wt.path})`).join("\n");
+        if (!(await confirm(`${list}\n\n${msg.confirmRemoveAll}`))) {
+          console.log(msg.removeCancelled);
+          process.exitCode = 1;
+          break;
+        }
+      }
+
+      // A branch name can also match another worktree's directory name, so --all uses paths.
+      const branches = flags.all ? linked.map((wt) => wt.path) : [...new Set(names)];
       const dbWorktrees = await getWorktrees(adapter, repoRoot);
       const currentRoot = await adapter.exec("git", ["rev-parse", "--show-toplevel"]);
       const cwd = currentRoot.exitCode === 0 ? currentRoot.stdout : "";
