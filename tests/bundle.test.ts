@@ -129,6 +129,7 @@ describe("bundle output", () => {
       expect(arbors("remove", "wt-hook", "-n")).toBe(0);
       expect(git(join(home, "wt-hook"), "status", "--porcelain")).toBe("");
 
+      git(repo, "config", "status.showUntrackedFiles", "no");
       expect(arbors("remove", "wt-hook")).toBe(1);
       expect(branches()).toEqual(["wt-dirty", "wt-hook", "wt-submodule"]);
 

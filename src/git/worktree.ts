@@ -170,6 +170,17 @@ export const checkoutRemoteWorktree = async (
   return { path: worktreePath, created: true };
 };
 
+// Explicit flags, because git config can hide changes that removal would delete.
+export const getWorktreeStatus = (adapter: RuntimeAdapter, worktreePath: string) =>
+  adapter.exec("git", [
+    "-C",
+    worktreePath,
+    "status",
+    "--porcelain",
+    "--untracked-files=normal",
+    "--ignore-submodules=none",
+  ]);
+
 export const removeWorktree = async (
   adapter: RuntimeAdapter,
   worktreePath: string,
@@ -180,13 +191,7 @@ export const removeWorktree = async (
   if (!force) {
     // Without --force, git refuses even clean worktrees that have submodules, so check here.
     // If status fails, leave the decision to git.
-    const status = await adapter.exec("git", [
-      "-C",
-      worktreePath,
-      "status",
-      "--porcelain",
-      "--ignore-submodules=none",
-    ]);
+    const status = await getWorktreeStatus(adapter, worktreePath);
     if (status.stdout) {
       throw new Error("Worktree has uncommitted changes. Use --force to remove it.");
     }

@@ -1,5 +1,5 @@
 import type { RuntimeAdapter } from "../runtime/adapter";
-import { getWorktreeRoot, listWorktrees } from "./worktree";
+import { getWorktreeRoot, getWorktreeStatus, listWorktrees } from "./worktree";
 
 const VALID_NAME_PATTERN = /^[a-zA-Z0-9][a-zA-Z0-9._\/-]*$/;
 
@@ -10,7 +10,7 @@ export const hasUncommittedChanges = async (
   adapter: RuntimeAdapter,
   worktreePath: string,
 ): Promise<boolean> => {
-  const result = await adapter.exec("git", ["-C", worktreePath, "status", "--porcelain"]);
+  const result = await getWorktreeStatus(adapter, worktreePath);
 
   return result.exitCode === 0 && result.stdout.length > 0;
 };
