@@ -566,7 +566,7 @@ const main = async () => {
           console.log(list);
           break;
         }
-        if (!(await confirm(`${list}\n\n${msg.confirmRemoveAll}`))) {
+        if (!confirm(`${list}\n\n${msg.confirmRemoveAll}`)) {
           console.log(msg.removeCancelled);
           process.exitCode = 1;
           break;

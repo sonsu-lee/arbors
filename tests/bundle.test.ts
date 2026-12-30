@@ -1,6 +1,7 @@
 import { describe, test, expect, beforeAll } from "vitest";
 import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
+import { once } from "node:events";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
@@ -53,7 +54,7 @@ describe("bundle output", () => {
     expect(stdout).toContain("Usage: arbors");
   });
 
-  test("should keep every worktree when remove --all is a dry run or gets no answer", async () => {
+  test("should keep every worktree when remove --all is a dry run or has no terminal", async () => {
     const home = await mkdtemp(join(tmpdir(), "arbors-"));
     const repo = join(home, "repo");
     const git = (...args: string[]) =>
@@ -66,15 +67,19 @@ describe("bundle output", () => {
       git("-C", repo, "commit", "-q", "--allow-empty", "-m", "init");
       git("-C", repo, "worktree", "add", "-q", "-b", "feature", join(home, "feature"));
 
-      const removeAll = (...flags: string[]) =>
-        spawnSync("node", [ENTRY, "remove", "--all", "--force", ...flags], {
+      const removeAll = async (...flags: string[]) => {
+        const child = spawn("node", [ENTRY, "remove", "--all", "--force", ...flags], {
           cwd: repo,
           env: { ...process.env, HOME: home },
           stdio: "ignore",
-        }).status;
+          detached: true, // no controlling terminal, so it cannot wait for the developer's keyboard
+        });
+        const [exitCode] = await once(child, "close");
+        return exitCode;
+      };
 
-      expect(removeAll("--dry-run")).toBe(0);
-      expect(removeAll()).toBe(1);
+      expect(await removeAll("--dry-run")).toBe(0);
+      expect(await removeAll()).toBe(1);
       expect(git("-C", repo, "worktree", "list")).toContain("[feature]");
     } finally {
       await rm(home, { recursive: true });

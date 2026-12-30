@@ -1,18 +1,22 @@
-import { once } from "node:events";
-import { writeFileSync } from "node:fs";
-import { createInterface } from "node:readline";
+import { closeSync, openSync, readSync, writeSync } from "node:fs";
 
-export const confirm = async (question: string): Promise<boolean> => {
+// Uses the terminal directly: the shell wrapper holds stdout and stderr until arbors exits,
+// and piped stdin must not count as an answer.
+const openTerminal = (): number => {
   try {
-    // The shell wrapper holds stdout and stderr until arbors exits, which would hide the question.
-    writeFileSync("/dev/tty", `${question} [y/N] `);
+    return openSync("/dev/tty", "r+");
   } catch (cause) {
     throw new Error("cannot ask for confirmation without a terminal", { cause });
   }
+};
 
-  const rl = createInterface({ input: process.stdin });
-  const [answer = ""] = await Promise.race([once(rl, "line"), once(rl, "close")]);
-  rl.close();
+export const confirm = (question: string): boolean => {
+  const terminal = openTerminal();
+  const answer = Buffer.alloc(1024);
 
-  return /^y(es)?$/i.test(answer.trim());
+  writeSync(terminal, `${question} [y/N] `);
+  const length = readSync(terminal, answer);
+  closeSync(terminal);
+
+  return /^y(es)?$/i.test(answer.toString("utf-8", 0, length).trim());
 };
