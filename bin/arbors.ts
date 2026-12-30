@@ -585,6 +585,8 @@ const main = async () => {
         return undefined;
       };
 
+      // Without -f, let git recheck each --all target: a preRemove hook may have written files.
+      const forceGit = Boolean(flags.force) || !flags.all;
       let removed = 0;
       let failed = 0;
 
@@ -653,7 +655,7 @@ const main = async () => {
 
         try {
           await withSpinner(msg.removing, async () => {
-            await removeWorktree(adapter, target.path, target.branch);
+            await removeWorktree(adapter, target.path, target.branch, forceGit);
             await unregisterWorktree(adapter, target.path);
           });
           console.log(chalk.green(`✓ ${msg.removed}: ${branch}`));

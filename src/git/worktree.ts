@@ -174,8 +174,14 @@ export const removeWorktree = async (
   adapter: RuntimeAdapter,
   worktreePath: string,
   branch: string | undefined,
+  force = true,
 ): Promise<void> => {
-  const removeResult = await adapter.exec("git", ["worktree", "remove", "--force", worktreePath]);
+  const removeResult = await adapter.exec("git", [
+    "worktree",
+    "remove",
+    ...(force ? ["--force"] : []),
+    worktreePath,
+  ]);
 
   if (removeResult.exitCode !== 0) {
     throw new Error(removeResult.stderr || "Failed to remove worktree");
